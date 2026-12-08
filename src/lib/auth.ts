@@ -10,7 +10,7 @@ const db = client.db();
 
 export const auth = betterAuth({
   database: mongodbAdapter(db),
-  baseURL: "http://localhost:5173/",
+  baseURL: "http://localhost:5173",
   secret: BETTER_AUTH_SECRET,
   socialProviders: {
     github: {
