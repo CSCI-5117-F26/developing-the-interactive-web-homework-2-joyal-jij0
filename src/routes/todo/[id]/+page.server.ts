@@ -1,5 +1,6 @@
 import { error, fail, redirect } from '@sveltejs/kit';
 import mongoose from 'mongoose';
+import { Category } from '#lib/server/models/category.ts';
 import { Todo } from '#lib/server/models/todo.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -12,7 +13,10 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		error(404, 'To-do not found');
 	}
 
-	const todo = await Todo.findOne({ _id: params.id, userId: locals.user.id }).lean();
+	const [todo, categories] = await Promise.all([
+		Todo.findOne({ _id: params.id, userId: locals.user.id }).lean(),
+		Category.find({ userId: locals.user.id }).sort({ name: 1 }).lean()
+	]);
 
 	if (!todo) {
 		error(404, 'To-do not found');
@@ -22,8 +26,10 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		todo: {
 			id: todo._id.toString(),
 			text: todo.text,
-			done: todo.done
-		}
+			done: todo.done,
+			category: todo.category ?? ''
+		},
+		categories: categories.map((c) => c.name)
 	};
 };
 
@@ -45,7 +51,13 @@ export const actions: Actions = {
 			return fail(400, { error: 'To-do text cannot be empty.' });
 		}
 
-		await Todo.updateOne({ _id: params.id, userId: locals.user.id }, { $set: { text } });
+		const rawCategory = data.get('category');
+		const category = typeof rawCategory === 'string' && rawCategory.trim() ? rawCategory.trim() : null;
+
+		await Todo.updateOne(
+			{ _id: params.id, userId: locals.user.id },
+			{ $set: { text, category } }
+		);
 
 		return { saved: true };
 	},

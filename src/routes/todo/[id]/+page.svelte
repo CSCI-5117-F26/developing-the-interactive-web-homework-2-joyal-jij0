@@ -33,6 +33,21 @@
 	<form method="POST" action="?/save" use:enhance class="space-y-4">
 		<Textarea name="text" value={data.todo.text} rows={6} required />
 
+		<div class="space-y-1">
+			<label for="category" class="text-sm font-medium">Category</label>
+			<select
+				id="category"
+				name="category"
+				value={data.todo.category}
+				class="w-full rounded-md border bg-background px-3 py-2 text-sm"
+			>
+				<option value="">None</option>
+				{#each data.categories as cat (cat)}
+					<option value={cat}>{cat}</option>
+				{/each}
+			</select>
+		</div>
+
 		{#if form?.error}
 			<p class="text-sm text-red-600">{form.error}</p>
 		{:else if form?.saved}
